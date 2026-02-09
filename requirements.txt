@@ -1,0 +1,11 @@
+google-adk>=0.1.0
+flask>=2.3.0
+flask-cors>=4.0.0
+requests>=2.31.0
+
+# Optional production dependencies
+# google-cloud-firestore>=2.13.0  # For Firestore storage
+# google-cloud-pubsub>=2.18.0     # For message queue
+# flask-jwt-extended>=4.5.0       # For authentication
+# sendgrid>=6.10.0                # For email notifications
+# prometheus-client>=0.18.0       # For monitoring

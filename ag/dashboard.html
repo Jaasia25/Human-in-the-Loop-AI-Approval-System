@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Human Approval Dashboard</title>
+<style>
+  body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; }
+  h1 { color: #333; }
+  table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+  th, td { padding: 10px; border: 1px solid #ccc; text-align: left; }
+  th { background: #eee; }
+  button { padding: 5px 10px; margin-right: 5px; cursor: pointer; }
+  .approved { background: #4CAF50; color: white; }
+  .rejected { background: #f44336; color: white; }
+</style>
+</head>
+<body>
+
+<h1>📝 Human Approval Dashboard</h1>
+
+<table id="approvalsTable">
+  <thead>
+    <tr>
+      <th>Approval ID</th>
+      <th>Task ID</th>
+      <th>Data</th>
+      <th>Status</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    <!-- Pending approvals will appear here -->
+  </tbody>
+</table>
+
+<script>
+const ws = new WebSocket("ws://localhost:6789");
+const tableBody = document.querySelector("#approvalsTable tbody");
+
+// Function to render approvals in the table
+function renderApprovals(approvals) {
+  tableBody.innerHTML = ""; // Clear old rows
+  approvals.forEach(approval => {
+    const row = document.createElement("tr");
+    
+    const dataStr = JSON.stringify(approval.data, null, 2);
+
+    row.innerHTML = `
+      <td>${approval.id}</td>
+      <td>${approval.task_id}</td>
+      <td><pre>${dataStr}</pre></td>
+      <td>${approval.status}</td>
+      <td>
+        <button class="approved" onclick='approve("${approval.id}")'>Approve</button>
+        <button class="rejected" onclick='reject("${approval.id}")'>Reject</button>
+      </td>
+    `;
+    tableBody.appendChild(row);
+  });
+}
+
+// WebSocket message handler
+ws.onmessage = (event) => {
+  const msg = JSON.parse(event.data);
+  if(msg.type === "pending") {
+    renderApprovals(msg.approvals);
+  }
+};
+
+// Send approval
+function approve(approval_id) {
+  ws.send(JSON.stringify({
+    type: "human_approval",
+    approval_id: approval_id,
+    decision: "approved",
+    notes: "Approved via dashboard"
+  }));
+}
+
+// Send rejection
+function reject(approval_id) {
+  const reason = prompt("Enter rejection reason:");
+  if(!reason) return;
+  ws.send(JSON.stringify({
+    type: "human_approval",
+    approval_id: approval_id,
+    decision: "rejected",
+    notes: reason
+  }));
+}
+</script>
+
+</body>
+</html>

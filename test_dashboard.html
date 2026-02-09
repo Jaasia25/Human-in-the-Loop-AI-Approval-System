@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Test - Standalone</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f7fa;
+            padding: 2rem;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+        }
+        
+        .approval-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-left: 4px solid #667eea;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: #ffc107;
+            color: #856404;
+        }
+        
+        .extracted-data {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+            font-family: monospace;
+            font-size: 0.875rem;
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-right: 0.5rem;
+        }
+        
+        .btn-approve {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-reject {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .test-info {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+        }
+        
+        .connection-status {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 8px;
+        }
+        
+        .status-ok {
+            background: #d4edda;
+            border: 1px solid #28a745;
+            color: #155724;
+        }
+        
+        .status-error {
+            background: #f8d7da;
+            border: 1px solid #dc3545;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🧪 Dashboard Test Page</h1>
+        <p>This page tests if your browser can display the dashboard correctly</p>
+    </div>
+    
+    <div class="test-info">
+        <strong>📋 Test Information:</strong><br>
+        This page shows hardcoded test data to verify the dashboard works.<br>
+        If you see approval cards below, your browser is working correctly!
+    </div>
+    
+    <div id="connection-status"></div>
+    
+    <h2 style="margin-bottom: 1rem;">Test Approval Cards:</h2>
+    
+    <div class="approval-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <span style="font-family: monospace; color: #6c757d;">approval_test_001</span>
+            <span class="status-badge">PENDING</span>
+        </div>
+        
+        <div class="extracted-data">
+            <pre>{
+  "document_type": "Invoice",
+  "invoice_number": "INV-2024-001",
+  "amount": 1250.00,
+  "vendor": "Acme Corp"
+}</pre>
+        </div>
+        
+        <button class="btn btn-approve" onclick="testApprove('test_001')">✓ Approve</button>
+        <button class="btn btn-reject" onclick="testReject('test_001')">✗ Reject</button>
+    </div>
+    
+    <div class="approval-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <span style="font-family: monospace; color: #6c757d;">approval_test_002</span>
+            <span class="status-badge">PENDING</span>
+        </div>
+        
+        <div class="extracted-data">
+            <pre>{
+  "document_type": "Receipt",
+  "receipt_number": "REC-2024-002",
+  "total": 89.99,
+  "date": "2024-02-09"
+}</pre>
+        </div>
+        
+        <button class="btn btn-approve" onclick="testApprove('test_002')">✓ Approve</button>
+        <button class="btn btn-reject" onclick="testReject('test_002')">✗ Reject</button>
+    </div>
+    
+    <hr style="margin: 2rem 0; border: 1px solid #dee2e6;">
+    
+    <h2 style="margin-bottom: 1rem;">Live API Test:</h2>
+    <div id="api-test-results">
+        <p>Testing connection to API...</p>
+    </div>
+    
+    <script>
+        // Test functions
+        function testApprove(id) {
+            alert('✅ Test Approve clicked for: ' + id + '\n\nThis confirms buttons work!');
+        }
+        
+        function testReject(id) {
+            alert('❌ Test Reject clicked for: ' + id + '\n\nThis confirms buttons work!');
+        }
+        
+        // Test API connection
+        async function testAPIConnection() {
+            const statusDiv = document.getElementById('connection-status');
+            const resultsDiv = document.getElementById('api-test-results');
+            
+            try {
+                console.log('Testing API at http://localhost:5000...');
+                
+                const response = await fetch('http://localhost:5000/api/approvals/pending');
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    
+                    statusDiv.className = 'connection-status status-ok';
+                    statusDiv.innerHTML = `
+                        <strong>✅ API Connected Successfully!</strong><br>
+                        Found ${data.count} pending approval(s) in the live system.
+                    `;
+                    
+                    resultsDiv.innerHTML = `
+                        <div style="background: #d4edda; padding: 1rem; border-radius: 8px;">
+                            <strong>✅ Live API Response:</strong><br>
+                            <pre>${JSON.stringify(data, null, 2)}</pre>
+                        </div>
+                    `;
+                } else {
+                    throw new Error('API returned status ' + response.status);
+                }
+            } catch (error) {
+                console.error('API test failed:', error);
+                
+                statusDiv.className = 'connection-status status-error';
+                statusDiv.innerHTML = `
+                    <strong>❌ Cannot Connect to API</strong><br>
+                    Error: ${error.message}<br><br>
+                    <strong>Solution:</strong><br>
+                    1. Make sure you're running: <code>python approval_api.py</code><br>
+                    2. Check that it's running on port 5000<br>
+                    3. Look for any error messages in the terminal
+                `;
+                
+                resultsDiv.innerHTML = `
+                    <div style="background: #f8d7da; padding: 1rem; border-radius: 8px;">
+                        <strong>❌ API Not Available</strong><br>
+                        The live API is not running. The test cards above still work to verify your browser.
+                    </div>
+                `;
+            }
+        }
+        
+        // Run test on page load
+        window.addEventListener('load', () => {
+            console.log('Dashboard test page loaded');
+            testAPIConnection();
+        });
+    </script>
+</body>
+</html>

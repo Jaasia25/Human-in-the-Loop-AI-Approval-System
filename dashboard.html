@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Approval Dashboard - Agentic AI System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f7fa;
+            color: #2c3e50;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stats {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .stat-card {
+            background: rgba(255,255,255,0.2);
+            padding: 1rem;
+            border-radius: 8px;
+            flex: 1;
+        }
+        
+        .stat-card h3 {
+            font-size: 0.875rem;
+            opacity: 0.9;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-card .number {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        
+        .notifications {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            color: #856404;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            display: none;
+        }
+        
+        .notifications.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+        
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .approval-list {
+            display: grid;
+            gap: 1.5rem;
+        }
+        
+        .approval-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-left: 4px solid #667eea;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .approval-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        
+        .approval-card.approved {
+            border-left-color: #28a745;
+            opacity: 0.7;
+        }
+        
+        .approval-card.rejected {
+            border-left-color: #dc3545;
+            opacity: 0.7;
+        }
+        
+        .approval-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+        
+        .approval-id {
+            font-size: 0.875rem;
+            color: #6c757d;
+            font-family: monospace;
+        }
+        
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .status-badge.pending {
+            background: #ffc107;
+            color: #856404;
+        }
+        
+        .status-badge.approved {
+            background: #28a745;
+            color: white;
+        }
+        
+        .status-badge.rejected {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .extracted-data {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+            font-family: monospace;
+            font-size: 0.875rem;
+            overflow-x: auto;
+        }
+        
+        .approval-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.875rem;
+        }
+        
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+        
+        .btn-approve {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-approve:hover {
+            background: #218838;
+        }
+        
+        .btn-reject {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn-reject:hover {
+            background: #c82333;
+        }
+        
+        .btn-view {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+        
+        .empty-state img {
+            width: 200px;
+            opacity: 0.5;
+            margin-bottom: 1rem;
+        }
+        
+        .empty-state h2 {
+            color: #6c757d;
+            margin-bottom: 0.5rem;
+        }
+        
+        .empty-state p {
+            color: #adb5bd;
+        }
+        
+        .timestamp {
+            font-size: 0.75rem;
+            color: #6c757d;
+            margin-top: 0.5rem;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.show {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 90%;
+        }
+        
+        .modal-content h2 {
+            margin-bottom: 1rem;
+        }
+        
+        .modal-content textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            min-height: 100px;
+            font-family: inherit;
+        }
+        
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+            justify-content: flex-end;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🤖 Approval Dashboard</h1>
+        <p>Review and manage AI extraction requests</p>
+        <div class="stats">
+            <div class="stat-card">
+                <h3>Pending</h3>
+                <div class="number" id="stat-pending">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Approved</h3>
+                <div class="number" id="stat-approved">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Rejected</h3>
+                <div class="number" id="stat-rejected">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Total</h3>
+                <div class="number" id="stat-total">0</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="notifications" id="notification">
+            <strong>🔔 New approval requests!</strong> You have pending items to review.
+        </div>
+        
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>Loading approvals...</p>
+        </div>
+        
+        <div id="approval-list" class="approval-list"></div>
+        
+        <div id="empty-state" class="empty-state" style="display: none;">
+            <h2>All caught up! ✨</h2>
+            <p>No pending approval requests at the moment.</p>
+        </div>
+    </div>
+    
+    <!-- Reject Modal -->
+    <div id="reject-modal" class="modal">
+        <div class="modal-content">
+            <h2>Reject Approval</h2>
+            <p>Please provide a reason for rejection:</p>
+            <textarea id="reject-reason" placeholder="Enter rejection reason..."></textarea>
+            <div class="modal-actions">
+                <button class="btn btn-view" onclick="closeRejectModal()">Cancel</button>
+                <button class="btn btn-reject" onclick="confirmReject()">Reject</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+    const API_BASE = 'http://localhost:5000/api';
+    let currentRejectId = null;
+
+    // ---------------------
+    // Load Approvals
+    // ---------------------
+    async function loadApprovals() {
+        try {
+            const res = await fetch(`${API_BASE}/approvals/pending`);
+            const data = await res.json();
+
+            console.log("API response:", data);
+
+            displayApprovals(data.approvals);
+
+            const notification = document.getElementById('notification');
+            if (data.approvals.length > 0) {
+                notification.classList.add('show');
+            } else {
+                notification.classList.remove('show');
+            }
+        } catch (err) {
+            console.error('Error loading approvals:', err);
+        } finally {
+            document.getElementById('loading').style.display = 'none';
+        }
+    }
+
+    // ---------------------
+    // Load Stats
+    // ---------------------
+    
+    async function loadStats() {
+        try {
+            const res = await fetch(`${API_BASE}/approvals/stats`);
+            const data = await res.json();
+
+            console.log("Stats API:", data);
+
+            document.getElementById('stat-pending').textContent = data.pending;
+            document.getElementById('stat-approved').textContent = data.approved;
+            document.getElementById('stat-rejected').textContent = data.rejected;
+            document.getElementById('stat-total').textContent = data.total;
+        } catch (err) {
+            console.error('Error loading stats:', err);
+        }
+    }
+   
+
+
+    // ---------------------
+    // Display Approvals
+    // ---------------------
+    function displayApprovals(approvals) {
+        const list = document.getElementById('approval-list');
+        const emptyState = document.getElementById('empty-state');
+
+        if (!approvals || approvals.length === 0) {
+            list.innerHTML = '';
+            emptyState.style.display = 'block';
+            return;
+        }
+
+        emptyState.style.display = 'none';
+
+        list.innerHTML = approvals.map(a => `
+            <div class="approval-card ${a.status}">
+                <div class="approval-header">
+                    <div class="approval-id">${a.id}</div>
+                    <span class="status-badge ${a.status}">${a.status}</span>
+                </div>
+
+                <div class="extracted-data">
+                    <pre>${JSON.stringify(a.extracted_data, null, 2)}</pre>
+                </div>
+
+                <div class="timestamp">Created: ${new Date(a.created_at).toLocaleString()}</div>
+
+                ${a.status === 'pending' ? `
+                    <div class="approval-actions">
+                        <button class="btn btn-approve" onclick="approveRequest('${a.id}')">✓ Approve</button>
+                        <button class="btn btn-reject" onclick="openRejectModal('${a.id}')">✗ Reject</button>
+                    </div>
+                ` : ''}
+
+                ${a.reviewer_notes ? `<div class="timestamp">Notes: ${a.reviewer_notes}</div>` : ''}
+            </div>
+        `).join('');
+    }
+
+    // ---------------------
+    // Approve/Reject Requests
+    // ---------------------
+    async function approveRequest(id) {
+        const notes = prompt('Approval notes (optional):') || '';
+        try {
+            const res = await fetch(`${API_BASE}/approvals/${id}/approve`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({notes})
+            });
+            const data = await res.json();
+            if (data.status === 'success') {
+                alert('✅ Approved!');
+                loadApprovals();
+                loadStats();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        } catch (err) {
+            console.error(err);
+            alert('Failed to approve request');
+        }
+    }
+
+    function openRejectModal(id) {
+        currentRejectId = id;
+        document.getElementById('reject-modal').classList.add('show');
+    }
+
+    function closeRejectModal() {
+        currentRejectId = null;
+        document.getElementById('reject-reason').value = '';
+        document.getElementById('reject-modal').classList.remove('show');
+    }
+
+    async function confirmReject() {
+        const reason = document.getElementById('reject-reason').value.trim();
+        if (!reason) { alert('Provide a rejection reason'); return; }
+
+        try {
+            const res = await fetch(`${API_BASE}/approvals/${currentRejectId}/reject`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({reason})
+            });
+            const data = await res.json();
+            if (data.status === 'success') {
+                alert('❌ Rejected');
+                closeRejectModal();
+                loadApprovals();
+                loadStats();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        } catch (err) {
+            console.error(err);
+            alert('Failed to reject request');
+        }
+    }
+
+    // ---------------------
+    // Auto-refresh every 5 sec
+    // ---------------------
+    function startAutoRefresh() {
+        setInterval(() => {
+            loadApprovals();
+            loadStats();
+        }, 5000);
+    }
+
+    // ---------------------
+    // Initial load
+    // ---------------------
+    window.onload = function() {
+        loadApprovals();
+        loadStats();
+        startAutoRefresh();
+    };
+    </script>
+
+</body>
+</html>
